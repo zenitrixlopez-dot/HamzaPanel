@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HAMZA SOURCE PANEL</title>
+<style>
+  :root{
+    --sky:#38BDF8;--sky2:#0EA5E9;--bg:#05070A;--card:#0B1018;--cardH:#101A26;
+    --bd:#1E3A52;--bd2:#2B5678;--tx:#FFFFFF;--mut:#94A3B8;--dng:#EF4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--tx);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;
+    min-height:100vh;padding:24px;
+    background-image:radial-gradient(circle at 20% 10%,rgba(56,189,248,.07),transparent 45%),
+                     radial-gradient(circle at 80% 80%,rgba(56,189,248,.05),transparent 45%);}
+  .container{max-width:1280px;margin:0 auto}
+  .header{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;
+    margin-bottom:24px;border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:16px}
+  .brand small{color:var(--mut);font-size:11px;letter-spacing:2px;font-weight:700;display:block;margin-bottom:4px}
+  .brand h1{color:var(--sky);font-size:28px;font-weight:800;letter-spacing:1px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;
+    font-size:12px;font-weight:700;letter-spacing:1px;border:1px solid var(--sky);
+    background:rgba(56,189,248,.08);color:var(--sky)}
+  .pill.killed{border-color:var(--dng);background:rgba(239,68,68,.1);color:var(--dng)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .bar{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+  input{background:var(--card);border:1px solid var(--bd2);color:var(--tx);padding:10px 14px;
+    border-radius:8px;font-size:14px;outline:none;transition:border .2s}
+  input:focus{border-color:var(--sky);box-shadow:0 0 0 2px rgba(56,189,248,.15)}
+  input::placeholder{color:var(--mut)}
+  button{background:var(--sky);color:#000;border:none;padding:10px 20px;border-radius:8px;
+    font-weight:700;font-size:13px;cursor:pointer;transition:all .2s}
+  button:hover{background:#5CC9FB;transform:translateY(-1px)}
+  button.danger{background:var(--dng);color:#fff}
+  button.danger:hover{background:#F86161}
+  button.ghost{background:var(--card);color:var(--sky);border:1px solid var(--bd2)}
+  button.ghost:hover{border-color:var(--sky);background:var(--cardH)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+  .stat{background:var(--card);border:1px solid var(--bd2);border-radius:14px;padding:20px;
+    position:relative;overflow:hidden}
+  .stat::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--sky)}
+  .stat.danger::before{background:var(--dng)}
+  .sl{color:var(--mut);font-size:11px;letter-spacing:1.5px;font-weight:700;margin-bottom:8px}
+  .sv{font-size:36px;font-weight:800;color:var(--sky);line-height:1}
+  .stat.danger .sv{color:var(--dng)}
+  .ss{color:var(--mut);font-size:12px;margin-top:8px}
+  .panel{background:var(--card);border:1px solid var(--bd2);border-radius:14px;padding:20px;margin-bottom:24px}
+  .panel h3{color:var(--sky);font-size:14px;letter-spacing:1.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h3::before{content:'';width:3px;height:16px;background:var(--sky);border-radius:2px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .tw{background:var(--card);border:1px solid var(--bd2);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead{background:#0F1B28}
+  th{padding:14px 16px;text-align:left;color:var(--sky);font-size:11px;letter-spacing:1.5px;
+    font-weight:700;text-transform:uppercase;border-bottom:1px solid var(--bd)}
+  td{padding:14px 16px;border-bottom:1px solid var(--bd);font-size:13px}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--cardH)}
+  .mono{font-family:ui-monospace,monospace;color:var(--sky);font-size:12px}
+  .mut{color:var(--mut)}
+  .empty{padding:40px;text-align:center;color:var(--mut);font-size:14px}
+  .sm{padding:6px 12px;font-size:11px;border-radius:6px}
+  .err{color:var(--dng);font-size:13px;margin-left:12px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;
+    letter-spacing:1px;background:rgba(56,189,248,.12);color:var(--sky);border:1px solid var(--bd2)}
+  .badge.off{background:rgba(239,68,68,.12);color:var(--dng);border-color:#5C2020}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand"><small>PREMIUM SOURCE</small><h1>HAMZA SOURCE PANEL</h1></div>
+    <div id="pill" class="pill"><span class="dot"></span><span id="pillText">NOT CONNECTED</span></div>
+  </div>
+
+  <div class="bar">
+    <input id="token" type="password" placeholder="Enter ADMIN_TOKEN" style="width:320px" />
+    <button onclick="load()">LOAD</button>
+    <span id="err" class="err"></span>
+  </div>
+
+  <div id="dash" style="display:none">
+    <div class="stats">
+      <div class="stat"><div class="sl">TOTAL DEVICES</div><div class="sv" id="total">0</div><div class="ss">Registered across all licenses</div></div>
+      <div class="stat" id="killCard"><div class="sl">KILL SWITCH</div><div class="sv" id="killVal">OFF</div><div class="ss" id="killSub">System accepting connections</div></div>
+      <div class="stat"><div class="sl">LICENSES</div><div class="sv" id="licCount">0</div><div class="ss">Registered in database</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>GLOBAL KILL SWITCH</h3>
+      <div class="row">
+        <button id="killBtn" class="danger" onclick="toggleKill()">DISABLE SOURCE (KILL ALL)</button>
+        <button class="ghost" onclick="load()">REFRESH</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>ADD / UPDATE LICENSE</h3>
+      <div class="row">
+        <input id="lk" placeholder="License Key (e.g. HAMZA-2026-001)" style="flex:1;min-width:220px" />
+        <input id="md" type="number" min="1" value="1" placeholder="Max Devices" style="width:140px" />
+        <input id="ex" placeholder="Expires At (ISO, e.g. 2027-01-01T00:00:00Z)" style="width:300px" />
+        <button onclick="addLic()">SAVE LICENSE</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>LICENSES</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>License Key</th><th>Max Devices</th><th>Expires At</th><th>Status</th></tr></thead>
+          <tbody id="licTable"><tr><td colspan="4" class="empty">No licenses yet</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>REGISTERED DEVICES</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>License</th><th>Device ID</th><th>Last Seen</th><th style="text-align:right">Action</th></tr></thead>
+          <tbody id="devTable"><tr><td colspan="4" class="empty">No devices yet</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentKill='off';
+const tok=()=>document.getElementById('token').value.trim();
+
+async function api(path, opts={}){
+  const headers = { 'Authorization': 'Bearer ' + tok(), ...(opts.headers||{}) };
+  const res = await fetch(path, { ...opts, headers });
+  if(!res.ok){
+    const j = await res.json().catch(()=>({}));
+    throw new Error(j.error || ('HTTP '+res.status));
+  }
+  return res.json();
+}
+
+async function load(){
+  const e=document.getElementById('err'); e.textContent='';
+  if(!tok()){ e.textContent='Enter ADMIN_TOKEN'; return; }
+  try{
+    const data = await api('/api/users');
+    render(data);
+    document.getElementById('dash').style.display='block';
+  }catch(err){
+    e.textContent='❌ '+err.message;
+    document.getElementById('dash').style.display='none';
+  }
+}
+
+function render(d){
+  currentKill = d.kill_switch || 'off';
+  const pill=document.getElementById('pill'), pt=document.getElementById('pillText');
+  if(currentKill==='on'){ pill.classList.add('killed'); pt.textContent='KILL SWITCH ACTIVE'; }
+  else { pill.classList.remove('killed'); pt.textContent='SYSTEM ONLINE'; }
+
+  document.getElementById('total').textContent = d.total_users || 0;
+
+  const kc=document.getElementById('killCard'), kv=document.getElementById('killVal'),
+        ks=document.getElementById('killSub'), kb=document.getElementById('killBtn');
+  if(currentKill==='on'){
+    kc.classList.add('danger'); kv.textContent='ON'; ks.textContent='All menus are blocked';
+    kb.textContent='RE-ENABLE SOURCE'; kb.className='';
+  } else {
+    kc.classList.remove('danger'); kv.textContent='OFF'; ks.textContent='System accepting connections';
+    kb.textContent='DISABLE SOURCE (KILL ALL)'; kb.className='danger';
+  }
+
+  const lics = d.licenses || [];
+  document.getElementById('licCount').textContent = lics.length;
+  const lt=document.getElementById('licTable');
+  lt.innerHTML = lics.length ? lics.map(l=>`
+    <tr>
+      <td><strong>${esc(l.license_key)}</strong></td>
+      <td>${l.max_devices}</td>
+      <td class="mut">${fmt(l.expires_at)}</td>
+      <td>${l.enabled?'<span class="badge">ENABLED</span>':'<span class="badge off">DISABLED</span>'}</td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty">No licenses yet</td></tr>';
+
+  const dt=document.getElementById('devTable');
+  dt.innerHTML = (d.users && d.users.length) ? d.users.map(u=>`
+    <tr>
+      <td><strong>${esc(u.license_key)}</strong></td>
+      <td class="mono">${esc(u.device_id)}</td>
+      <td class="mut">${fmt(u.last_seen)}</td>
+      <td style="text-align:right">
+        <button class="danger sm" onclick="kick('${escJs(u.license_key)}','${escJs(u.device_id)}')">KICK</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty">No devices yet</td></tr>';
+}
+
+async function toggleKill(){
+  const next = currentKill==='on' ? true : false;
+  await api('/api/kill', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ enabled: next }) });
+  await load();
+}
+
+async function addLic(){
+  const license_key=document.getElementById('lk').value.trim();
+  const max_devices=Number(document.getElementById('md').value)||1;
+  const expires_at=document.getElementById('ex').value.trim();
+  if(!license_key||!expires_at){ document.getElementById('err').textContent='License key and expires_at required'; return; }
+  await api('/api/add-license', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ license_key, expires_at, max_devices, enabled:true }) });
+  document.getElementById('lk').value=''; document.getElementById('ex').value='';
+  await load();
+}
+
+async function kick(license_key, device_id){
+  if(!confirm('Remove device '+device_id+'?')) return;
+  await api('/api/delete-device', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ license_key, device_id }) });
+  await load();
+}
+
+function fmt(iso){ if(!iso) return 'N/A'; try{ return new Date(iso).toLocaleString(); }catch{ return iso; } }
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escJs(s){ return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  const saved=localStorage.getItem('hamza_token');
+  if(saved){ document.getElementById('token').value=saved; load(); }
+  document.getElementById('token').addEventListener('change', e=>localStorage.setItem('hamza_token', e.target.value));
+});
+</script>
+</body>
+</html>
