@@ -1,31 +1,51 @@
-import { supabase, requireAdmin } from './_supabase.js';
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY,
+  { auth: { persistSession: false } }
+);
 
 export default async function handler(req, res) {
-  if (!requireAdmin(req, res)) return;
+  const auth = req.headers.authorization || '';
+  const tokenQuery = req.query.token || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : tokenQuery;
 
-  if (req.method === 'GET') {
-    const { data } = await supabase
-      .from('source_state')
-      .select('enabled, updated_at')
-      .eq('id', 1)
-      .single();
-    return res.status(200).json({ enabled: data?.enabled ?? true, updated_at: data?.updated_at });
+  if (!token || token !== process.env.ADMIN_TOKEN) {
+    return res.status(401).json({ error: 'unauthorized' });
   }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'method' });
-  }
-
-  const { enabled } = req.body || {};
-  if (typeof enabled !== 'boolean') {
-    return res.status(400).json({ error: 'expected { enabled: boolean }' });
-  }
-
-  const { error } = await supabase
+  const { data: state } = await supabase
     .from('source_state')
-    .update({ enabled, updated_at: new Date().toISOString() })
-    .eq('id', 1);
+    .select('enabled, updated_at')
+    .eq('id', 1)
+    .single();
 
-  if (error) return res.status(500).json({ error: 'db_error' });
-  return res.status(200).json({ enabled });
+  const { data: licenses } = await supabase
+    .from('licenses')
+    .select('id, license_key, expires_at, max_devices, enabled, created_at')
+    .order('created_at', { ascending: false });
+
+  const { data: devices } = await supabase
+    .from('devices')
+    .select('id, license_id, device_id, created_at, last_seen')
+    .order('last_seen', { ascending: false });
+
+  const licById = {};
+  (licenses || []).forEach(l => { licById[l.id] = l; });
+
+  const users = (devices || []).map(d => ({
+    license_key: licById[d.license_id]?.license_key || 'unknown',
+    device_id: d.device_id,
+    last_seen: d.last_seen,
+    created_at: d.created_at
+  }));
+
+  return res.status(200).json({
+    kill_switch: state && state.enabled === false ? 'on' : 'off',
+    updated_at: state?.updated_at,
+    total_users: users.length,
+    users,
+    licenses: licenses || []
+  });
 }
